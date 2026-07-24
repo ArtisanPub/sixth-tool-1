@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tool 1: High-Leverage Doctor Question Cards</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkbg: '#0b0f17',
+                        cardbg: '#131924',
+                        cardborder: '#1e293b',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; color: black !important; }
+            .card-box { border: 1px solid #cbd5e1 !important; background: white !important; color: black !important; box-shadow: none !important; }
+            .editable-text { border: none !important; color: black !important; }
+        }
+    </style>
+</head>
+<body class="bg-darkbg text-slate-100 min-h-screen font-sans antialiased selection:bg-orange-500 selection:text-white transition-colors duration-200">
+
+    <div class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+        
+        <!-- Header Banner (Matches ROI Matrix Header Style) -->
+        <header class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-orange-600 via-amber-600 to-emerald-600 p-6 sm:p-7 shadow-2xl mb-6 border border-white/10">
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-4">
+                    <div class="p-3 bg-black/20 rounded-xl backdrop-blur-sm border border-white/10 text-orange-200">
+                        <i data-lucide="clipboard-list" class="w-8 h-8"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                            TOOL 1: High-Leverage Doctor Question Cards
+                        </h1>
+                        <p class="text-orange-100/90 text-sm mt-1 max-w-2xl font-medium">
+                            Visually structure and deploy pre-consult briefs to maximize 15-minute oncology appointment windows.
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 no-print self-start md:self-center">
+                    <button id="themeToggle" class="flex items-center gap-2 bg-slate-900/60 hover:bg-slate-900/80 backdrop-blur-md text-white text-xs font-bold px-4 py-2.5 rounded-xl border border-white/20 transition-all shadow-lg">
+                        <i data-lucide="sun" class="w-4 h-4 text-amber-300"></i>
+                        <span id="themeLabel">Light Mode</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Dashboard 2-Column Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- LEFT COLUMN: Controls & Quick Actions (5 Cols) -->
+            <div class="lg:col-span-5 space-y-6">
+                
+                <div class="bg-cardbg border border-cardborder rounded-2xl p-6 shadow-xl space-y-6">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <h2 class="text-xs font-extrabold tracking-wider uppercase text-slate-400">
+                            Pre-Consult Metrics & Filters
+                        </h2>
+                        <button onclick="resetAll()" class="text-xs text-orange-400 hover:text-orange-300 font-semibold transition-colors">
+                            Reset Filters
+                        </button>
+                    </div>
+
+                    <!-- Filter Dropdown / Tabs -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-2 flex items-center gap-1.5">
+                            <i data-lucide="filter" class="w-3.5 h-3.5 text-orange-400"></i> Active Consultation Stage
+                        </label>
+                        <select id="stageSelect" onchange="filterCards(this.value)" class="w-full bg-slate-900 border border-slate-700 text-slate-200 text-sm rounded-xl p-3 focus:ring-2 focus:ring-orange-500 focus:outline-none transition-all font-medium">
+                            <option value="all">Show All Cards (Full Consult Brief)</option>
+                            <option value="card-a">Card A: Genomics & Diagnostics</option>
+                            <option value="card-b">Card B: Infusion Strategy & Toxicity</option>
+                            <option value="card-c">Card C: Imaging & Terrain Review</option>
+                        </select>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="space-y-3 pt-2">
+                        <label class="block text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                            <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-400"></i> Quick Actions
+                        </label>
+
+                        <button onclick="copyAllCards()" class="w-full flex items-center justify-center gap-2 bg-orange-600 hover:bg-orange-500 text-white font-bold text-sm py-3 px-4 rounded-xl shadow-lg shadow-orange-900/20 transition-all">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                            <span>Copy All Cards (Notion / Markdown)</span>
+                        </button>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <button onclick="window.print()" class="flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs py-2.5 px-3 rounded-xl border border-slate-700 transition-all">
+                                <i data-lucide="printer" class="w-3.5 h-3.5 text-slate-400"></i>
+                                <span>Print Brief</span>
+                            </button>
+                            <button onclick="addCustomQuestionActive()" class="flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs py-2.5 px-3 rounded-xl border border-slate-700 transition-all">
+                                <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                <span>Add Question</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Formula Box (Matching Monitization Equation Box from Screenshot) -->
+                    <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 text-center space-y-1">
+                        <span class="text-[11px] uppercase text-amber-400 font-bold tracking-wider">The Pre-Consult Execution Rule</span>
+                        <div class="font-mono text-xs text-slate-300 bg-slate-950 p-2 rounded-lg border border-slate-800 mt-2">
+                            High Yield = 3 Key Briefs ÷ 15 Minute Window
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Strategic Note -->
+                <div class="p-5 bg-cardbg border border-cardborder rounded-2xl flex flex-col md:flex-row items-center md:items-start gap-5">
+    <!-- Image on the Left -->
+    <div class="shrink-0 w-full md:w-32 h-50 rounded-xl overflow-hidden bg-slate-800">
+        <a href="https://payhip.com/b/u0x3h" target="_blank"><img 
+            src="img/cover.jpg" 
+            alt="Clinical Briefing" 
+            class="w-full h-full object-cover"
+        /></a>
+    </div>
+
+    <!-- Content on the Right -->
+    <div class="flex-1 flex flex-col items-start justify-between">
+        <!-- Headline -->
+        <h3 class="text-xs font-extrabold uppercase text-slate-400 tracking-wider mb-2 flex items-center gap-2">
+            <i data-lucide="lightbulb" class="w-4 h-4 text-amber-400"></i>
+            Sixth Stage - Or How I Beat Cancer
+        </h3>
+
+        <!-- Body Text -->
+        <p class="text-xs text-slate-300 leading-relaxed mb-4">
+            As an M.D. and cancer survivor himself, James L. Andersen bridges the critical gap between standard oncology and host terrain optimization — providing a practical, science-backed blueprint to help patients take control of their protocol, and rebuild systemic health.
+        </p>
+
+        <!-- Button -->
+        <a href="https://payhip.com/b/u0x3h" target="_blank"><button type="button" class="px-4 py-2 bg-emerald-400 hover:bg-emerald-500 text-slate-900 text-xs font-bold rounded-lg transition-colors">
+    GET THE EBOOK
+</button></a>
+    </div>
+</div>
+
+
+<div class="p-5 bg-cardbg border border-cardborder rounded-2xl">
+                    <h3 class="text-xs font-extrabold uppercase text-slate-400 tracking-wider mb-2 flex items-center gap-2">
+                        <i data-lucide="lightbulb" class="w-4 h-4 text-amber-400"></i>
+                        Clinical Briefing Advice
+                    </h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        Hand these pre-printed cards to the attending fellow or physician at minute zero. Framing questions with specific genomic and metabolic nomenclature shifts the dynamic from defensive patient to clinical partner.
+                    </p>
+                </div>
+
+
+            </div>
+
+            <!-- RIGHT COLUMN: Dashboard Metrics & Cards (7 Cols) -->
+            <div class="lg:col-span-7 space-y-6">
+
+                <!-- Metric Cards Row (Matching Top KPI Cards from Screenshot) -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <!-- Metric 1 -->
+                    <div class="bg-cardbg border border-cardborder rounded-xl p-4 text-center">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Active Cards</span>
+                        <span id="metricCards" class="text-xl font-extrabold text-amber-400 mt-1 block">3 Cards</span>
+                    </div>
+                    <!-- Metric 2 -->
+                    <div class="bg-cardbg border border-cardborder rounded-xl p-4 text-center">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Queued Questions</span>
+                        <span id="metricQuestions" class="text-xl font-extrabold text-emerald-400 mt-1 block">11 Prompts</span>
+                    </div>
+                    <!-- Metric 3 -->
+                    <div class="bg-cardbg border border-cardborder rounded-xl p-4 text-center">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Consult Window</span>
+                        <span class="text-xl font-extrabold text-blue-400 mt-1 block">15.0 Mins</span>
+                    </div>
+                    <!-- Metric 4 -->
+                    <div class="bg-cardbg border border-cardborder rounded-xl p-4 text-center">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Target Yield</span>
+                        <span class="text-xl font-extrabold text-slate-100 mt-1 block">100% Clarity</span>
+                    </div>
+                </div>
+
+                <!-- Banner Callout Bar -->
+                <div class="p-4 bg-slate-900 border border-slate-800 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+                    <div>
+                        <span class="text-slate-400 font-medium">OPTIMAL ENGAGEMENT STRATEGY:</span>
+                        <span class="text-emerald-400 font-bold ml-1">3 Focused Briefs vs 20 Unstructured Questions</span>
+                    </div>
+                    <span class="bg-emerald-500/10 text-emerald-400 font-mono font-bold px-2.5 py-1 rounded-md border border-emerald-500/20 shrink-0">
+                        High-Leverage
+                    </span>
+                </div>
+
+                <!-- CARDS CONTAINER -->
+                <div id="cardsWrapper" class="space-y-5">
+
+                    <!-- CARD A -->
+                    <div id="card-a" class="card-item bg-cardbg border border-cardborder rounded-xl p-5 shadow-lg transition-all">
+                        <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-800">
+                            <div class="flex items-center gap-2.5">
+                                <div class="p-2 bg-orange-500/10 text-orange-400 rounded-lg">
+                                    <i data-lucide="dna" class="w-4 h-4"></i>
+                                </div>
+                                <h3 class="text-sm font-bold text-slate-100">CARD A: Diagnosis, Genomics, & Molecular Targeting</h3>
+                            </div>
+                            <button onclick="copySingleCard('card-a')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium px-2.5 py-1 rounded-lg border border-slate-700 transition-all flex items-center gap-1">
+                                <i data-lucide="copy" class="w-3 h-3"></i> Copy
+                            </button>
+                        </div>
+                        <ol id="card-a-list" class="space-y-2.5 text-xs text-slate-300">
+                            <li class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 flex items-start gap-2">
+                                <span class="font-bold text-orange-400">1.</span>
+                                <div contenteditable="true" class="editable-text flex-1 outline-none focus:text-white">
+                                    <strong>Genomic Testing:</strong> Has whole-exome sequencing or Next-Generation Sequencing (NGS) been ordered on the tissue biopsy (e.g., FoundationOne, Tempus)? If not, why?
+                                </div>
+                            </li>
+                            <li class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 flex items-start gap-2">
+                                <span class="font-bold text-orange-400">2.</span>
+                                <div contenteditable="true" class="editable-text flex-1 outline-none focus:text-white">
+                                    <strong>Metabolic Mutations:</strong> Are there known mutations impacting metabolic pathways (e.g., KRAS, PI3K/AKT/mTOR, TP53, IDH1/2)?
+                                </div>
+                            </li>
+                            <li class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 flex items-start gap-2">
+                                <span class="font-bold text-orange-400">3.</span>
+                                <div contenteditable="true" class="editable-text flex-1 outline-none focus:text-white">
+                                    <strong>Liquid Biopsy Baseline:</strong> Can we establish a baseline circulating tumor DNA (ctDNA) or circulating tumor cell (CTC) count to track response between imaging cycles?
+                                </div>
+                            </li>
+                            <li class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 flex items-start gap-2">
+                                <span class="font-bold text-orange-400">4.</span>
+                                <div contenteditable="true" class="editable-text flex-1 outline-none focus:text-white">
+                                    <strong>Clinical Trials:</strong> Which matching clinical trials or off-label targeted therapies match this specific genomic/biomarker profile?
+                                </div>
+                            </li>
+                        </ol>
+                    </div>
+
+                    <!-- CARD B -->
+                    <div id="card-b" class="card-item bg-cardbg border border-cardborder rounded-xl p-5 shadow-lg transition-all">
+                        <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-800">
+                            <div class="flex items-center gap-2.5">
+                                <div class="p-2 bg-cyan-500/10 text-cyan-400 rounded-lg">
+                                    <i data-lucide="syringe" class="w-4 h-4"></i>
+                                </div>
+                                <h3 class="text-sm font-bold text-slate-100">CARD B: Infusion Strategy & Toxicity Mitigation</h3>
+                            </div>
+                            <button onclick="copySingleCard('card-b')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium px-2.5 py-1 rounded-lg border border-slate-700 transition-all flex items-center gap-1">
+                                <i data-lucide="copy" class="w-3 h-3"></i> Copy
+                            </button>
+                        </div>
+                        <ol id="card-b-list" class="space-y-2.5 text-xs text-slate-300">
+                            <li class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 flex items-start gap-2">
+                                <span class="font-bold text-cyan-400">1.</span>
+                                <div contenteditable="true" class="editable-text flex-1 outline-none focus:text-white">
+                                    <strong>Dosing Schedule:</strong> Is this regimen administered on a standard high-dose bolus schedule, or is a dose-dense / metronomic schedule an option?
+                                </div>
+                            </li>
+                            <li class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 flex items-start gap-2">
+                                <span class="font-bold text-cyan-400">2.</span>
+                                <div contenteditable="true" class="editable-text flex-1 outline-none focus:text-white">
+                                    <strong>Organ Protection:</strong> What specific pre-medications or protective co-factors are being used to shield cardiac, renal, and neural tissues?
+                                </div>
+                            </li>
+                            <li class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 flex items-start gap-2">
+                                <span class="font-bold text-cyan-400">3.</span>
+                                <div contenteditable="true" class="editable-text flex-1 outline-none focus:text-white">
+                                    <strong>Fasting Protocols:</strong> What is the clinic's stance on short-term water fasting (24–48 hours) prior to chemotherapy to leverage Differential Stress Resistance (DSR)?
+                                </div>
+                            </li>
+                            <li class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 flex items-start gap-2">
+                                <span class="font-bold text-cyan-400">4.</span>
+                                <div contenteditable="true" class="editable-text flex-1 outline-none focus:text-white">
+                                    <strong>Growth Factors:</strong> Under what specific neutrophil parameters will G-CSF (Neulasta/Neupogen) be triggered, and can we support bone marrow naturally first?
+                                </div>
+                            </li>
+                        </ol>
+                    </div>
+
+                    <!-- CARD C -->
+                    <div id="card-c" class="card-item bg-cardbg border border-cardborder rounded-xl p-5 shadow-lg transition-all">
+                        <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-800">
+                            <div class="flex items-center gap-2.5">
+                                <div class="p-2 bg-emerald-500/10 text-emerald-400 rounded-lg">
+                                    <i data-lucide="activity" class="w-4 h-4"></i>
+                                </div>
+                                <h3 class="text-sm font-bold text-slate-100">CARD C: Scan Review & Terrain Evaluation</h3>
+                            </div>
+                            <button onclick="copySingleCard('card-c')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium px-2.5 py-1 rounded-lg border border-slate-700 transition-all flex items-center gap-1">
+                                <i data-lucide="copy" class="w-3 h-3"></i> Copy
+                            </button>
+                        </div>
+                        <ol id="card-c-list" class="space-y-2.5 text-xs text-slate-300">
+                            <li class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 flex items-start gap-2">
+                                <span class="font-bold text-emerald-400">1.</span>
+                                <div contenteditable="true" class="editable-text flex-1 outline-none focus:text-white">
+                                    <strong>RECIST vs. Metabolic Response:</strong> Beyond RECIST 1.1 dimensions, how has the SUV (Standardized Uptake Value) on the PET scan changed?
+                                </div>
+                            </li>
+                            <li class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 flex items-start gap-2">
+                                <span class="font-bold text-emerald-400">2.</span>
+                                <div contenteditable="true" class="editable-text flex-1 outline-none focus:text-white">
+                                    <strong>Inflammatory Biomarkers:</strong> How do my systemic markers (hs-CRP, NLR, ESR, Ferritin) correlate with the visual response on the scan?
+                                </div>
+                            </li>
+                            <li class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 flex items-start gap-2">
+                                <span class="font-bold text-emerald-400">3.</span>
+                                <div contenteditable="true" class="editable-text flex-1 outline-none focus:text-white">
+                                    <strong>Off-Treatment Plan:</strong> What is our exact maintenance or terrain-monitoring protocol during the treatment holiday between cycles?
+                                </div>
+                            </li>
+                        </ol>
+                    </div>
+
+                </div>
+
+                <!-- Strategic Monetization Takeaway (Matching Bottom Box in Screenshot) -->
+                <div class="bg-cardbg border border-cardborder rounded-2xl p-5 space-y-2">
+                    <h4 class="text-xs font-bold text-slate-200 flex items-center gap-2">
+                        <i data-lucide="rocket" class="w-4 h-4 text-emerald-400"></i>
+                        Clinical Operations Reality Check:
+                    </h4>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        Standard oncology visits average 15 minutes. Presenting these structured briefs upfront shifts the consult dynamic from passive intake to high-yield clinical collaboration, ensuring critical metabolic and genomic parameters are never overlooked.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Toast Banner -->
+        <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-10 opacity-0 pointer-events-none transition-all duration-300 bg-emerald-600 text-white font-medium text-xs px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 border border-emerald-400/30">
+            <i data-lucide="check-circle" class="w-4 h-4"></i>
+            <span id="toastMsg">Copied!</span>
+        </div>
+
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // Dark / Light Mode Switcher
+        const themeToggleBtn = document.getElementById('themeToggle');
+        const themeLabel = document.getElementById('themeLabel');
+        const html = document.documentElement;
+
+        themeToggleBtn.addEventListener('click', () => {
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                document.body.classList.replace('bg-darkbg', 'bg-slate-100');
+                document.body.classList.replace('text-slate-100', 'text-slate-900');
+                themeLabel.textContent = 'Dark Mode';
+            } else {
+                html.classList.add('dark');
+                document.body.classList.replace('bg-slate-100', 'bg-darkbg');
+                document.body.classList.replace('text-slate-900', 'text-slate-100');
+                themeLabel.textContent = 'Light Mode';
+            }
+        });
+
+        // Filter Cards Function
+        function filterCards(val) {
+            const cards = document.querySelectorAll('.card-item');
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                if (val === 'all' || card.id === val) {
+                    card.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            document.getElementById('metricCards').innerText = `${visibleCount} Cards`;
+            updateQuestionCount();
+        }
+
+        function resetAll() {
+            document.getElementById('stageSelect').value = 'all';
+            filterCards('all');
+        }
+
+        function updateQuestionCount() {
+            const visibleLists = document.querySelectorAll('.card-item[style*="display: block"], .card-item:not([style*="display: none"])');
+            let qCount = 0;
+            visibleLists.forEach(c => {
+                qCount += c.querySelectorAll('li').length;
+            });
+            document.getElementById('metricQuestions').innerText = `${qCount} Prompts`;
+        }
+
+        function addCustomQuestionActive() {
+            const stage = document.getElementById('stageSelect').value;
+            let targetListId = 'card-a-list';
+            if (stage === 'card-b') targetListId = 'card-b-list';
+            if (stage === 'card-c') targetListId = 'card-c-list';
+
+            const list = document.getElementById(targetListId);
+            const count = list.children.length + 1;
+            const li = document.createElement('li');
+            li.className = 'bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 flex items-start gap-2';
+
+            li.innerHTML = `
+                <span class="font-bold text-amber-400">${count}.</span>
+                <div contenteditable="true" class="editable-text flex-1 outline-none focus:text-white">
+                    <strong>Custom Question:</strong> Click here to edit prompt...
+                </div>
+            `;
+            list.appendChild(li);
+            updateQuestionCount();
+            showToast('Question added!');
+        }
+
+        function copySingleCard(cardId) {
+            const card = document.getElementById(cardId);
+            const title = card.querySelector('h3').innerText;
+            const items = card.querySelectorAll('ol li');
+            
+            let markdown = `### ${title}\n\n`;
+            items.forEach((item, index) => {
+                const text = item.querySelector('.editable-text').innerText;
+                markdown += `${index + 1}. ${text}\n`;
+            });
+
+            navigator.clipboard.writeText(markdown).then(() => {
+                showToast('Card copied to clipboard!');
+            });
+        }
+
+        function copyAllCards() {
+            const cards = document.querySelectorAll('.card-item');
+            let fullMarkdown = `# TOOL 1: High-Leverage Doctor Question Cards\n\n`;
+
+            cards.forEach(card => {
+                const title = card.querySelector('h3').innerText;
+                const items = card.querySelectorAll('ol li');
+                fullMarkdown += `### ${title}\n\n`;
+                items.forEach((item, index) => {
+                    const text = item.querySelector('.editable-text').innerText;
+                    fullMarkdown += `${index + 1}. ${text}\n`;
+                });
+                fullMarkdown += `\n---\n\n`;
+            });
+
+            navigator.clipboard.writeText(fullMarkdown).then(() => {
+                showToast('Copied all cards in Notion format!');
+            });
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-10');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-10');
+            }, 2000);
+        }
+
+        // Initial Count
+        updateQuestionCount();
+    </script>
+</body>
+</html>
